@@ -42,11 +42,11 @@ class DesignController extends Controller
         $htmlContent = $design;
         $design_subject = $subject;
         $count = email::count();
-        $emailAcc = 7;
-        $chunkSize = round($count / $emailAcc);
+        $emailAcc = 2;
+        // $chunkSize = round($count / $emailAcc);
         // dd($chunkSize);
 
-        $user = email::get()->chunk($chunkSize);
+        $user = email::get()->chunk($emailAcc);
 
         // $chunk1 = $user[0];
         // $chunk2 = $user[1];
@@ -60,16 +60,17 @@ class DesignController extends Controller
         // $chunk10 = $user[9];
         // $chunk11 = $user[10];
 
-        foreach ($user as $c1) {
-            foreach ($c1 as $key => $value) {
+        foreach ($user as $key => $c1) {
+            $from = strval(Config::get('mail.mailers.'. strval($key + 1) . '.username'));
+            foreach ($c1 as $value) {
                 // echo $key + 1 . "\t" . $value->email . "<br>";
                 $data = array('design' => $htmlContent);
-                // $from = strval(Config::get('mail.mailers.custom' . strval($key + 1) . '.username'));
+
                 $data2 = $design_subject;
                 // echo $value->email ."<br>";
 
-                Mail::mailer('smtp2')->send('emails.mass_mailer', $data, function ($message) use ($data2, $value) {
-                    $message->to($value->email)->subject($data2);
+                Mail::mailer(strval($key + 1))->send('emails.mass_mailer', $data, function ($message) use ($data2, $value, $from) {
+                    $message->to($value->email)->subject($data2)->from($from, 'Mass-Mailer');
                 });
                 // Mail::send('emails.mass_mailer', $data, function ($message) use ($value, $data2, $from) {
                 //     $message->to($value->email)->subject($data2)->from($from);
