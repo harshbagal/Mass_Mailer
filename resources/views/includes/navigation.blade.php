@@ -19,7 +19,7 @@
                     class="d-sm-none d-lg-inline-block"></span></a>
             <div class="dropdown-menu dropdown-menu-right pullDown">
                 <div class="dropdown-title">Hello {{ Auth::user()->name }}</div>
-                <a href="profile.html" class="dropdown-item has-icon"> <i class="far fa-user"></i>
+                {{-- <a href="profile.html" class="dropdown-item has-icon"> <i class="far fa-user"></i>
                     Profile
                 </a>
                 <a href="timeline.html" class="dropdown-item has-icon"> <i class="fas fa-bolt"></i>
@@ -27,7 +27,7 @@
                 </a>
                 <a href="#" class="dropdown-item has-icon"> <i class="fas fa-cog"></i>
                     Settings
-                </a>
+                </a> --}}
                 <div class="dropdown-divider"></div>
                 <form action="{{ route('logout') }}" method="post">
                     @csrf

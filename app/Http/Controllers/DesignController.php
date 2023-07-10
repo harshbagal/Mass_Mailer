@@ -34,49 +34,54 @@ class DesignController extends Controller
     {
 
 
-            $designs = $request->design_name;
+        $designs = $request->design_name;
 
-            $design = template::select('design')->where('design_name', $designs)->value('design');
-            $subject = template::select('subject')->where('design_name', $designs)->value('subject');
+        $design = template::select('design')->where('design_name', $designs)->value('design');
+        $subject = template::select('subject')->where('design_name', $designs)->value('subject');
 
-            $htmlContent = $design;
-            $design_subject = $subject;
-            $count = email::count();
-            $emailAcc = 7;
-            $chunkSize = round($count / $emailAcc);
-            // dd($chunkSize);
+        $htmlContent = $design;
+        $design_subject = $subject;
+        $count = email::count();
+        $emailAcc = 7;
+        $chunkSize = round($count / $emailAcc);
+        // dd($chunkSize);
 
-            $user = email::get()->chunk($chunkSize);
+        $user = email::get()->chunk($chunkSize);
 
-            // $chunk1 = $user[0];
-            // $chunk2 = $user[1];
-            // $chunk3 = $user[2];
-            // $chunk4 = $user[3];
-            // $chunk5 = $user[4];
-            // $chunk6 = $user[5];
-            // $chunk7 = $user[6];
-            // $chunk8 = $user[7];
-            // $chunk9 = $user[8];
-            // $chunk10 = $user[9];
-            // $chunk11 = $user[10];
+        // $chunk1 = $user[0];
+        // $chunk2 = $user[1];
+        // $chunk3 = $user[2];
+        // $chunk4 = $user[3];
+        // $chunk5 = $user[4];
+        // $chunk6 = $user[5];
+        // $chunk7 = $user[6];
+        // $chunk8 = $user[7];
+        // $chunk9 = $user[8];
+        // $chunk10 = $user[9];
+        // $chunk11 = $user[10];
 
-            foreach ($user as $c1) {
-                foreach ($c1 as $key => $value) {
-                    // echo $key+1;
-                    $data = array('design' => $htmlContent);
-                    $from = Config::get('mail.mailers.custom' . strval($key + 1) . '.username');
-                    $data2 = $design_subject;
+        foreach ($user as $c1) {
+            foreach ($c1 as $key => $value) {
+                // echo $key + 1 . "\t" . $value->email . "<br>";
+                $data = array('design' => $htmlContent);
+                // $from = strval(Config::get('mail.mailers.custom' . strval($key + 1) . '.username'));
+                $data2 = $design_subject;
+                // echo $value->email ."<br>";
 
-                    Mail::send('emails.mass_mailer', $data, function (Message $message) use ($data2, $value) {
-                        $message->to($value->email)->subject($data2);
-                    });
-                }
-
-                sleep(5);
+                Mail::mailer('smtp2')->send('emails.mass_mailer', $data, function ($message) use ($data2, $value) {
+                    $message->to($value->email)->subject($data2);
+                });
+                // Mail::send('emails.mass_mailer', $data, function ($message) use ($value, $data2, $from) {
+                //     $message->to($value->email)->subject($data2)->from($from);
+                // });
+                sleep(0.1);
             }
 
-            // Session::flash('success', 'Emails Send Successfully!!');
-            // return redirect()->back();
+            //
+        }
+
+            Session::flash('success', 'Emails Send Successfully!!');
+            return redirect()->back();
 
     }
 }
