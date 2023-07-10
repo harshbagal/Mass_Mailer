@@ -35,7 +35,8 @@ Route::get('/', function () {
 
 Route::get('/dashboard', function () {
     $row = template::count();
-    return view('dashboard')->with(compact('row'));
+    $email = email::count();
+    return view('dashboard')->with(compact('row', 'email'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
